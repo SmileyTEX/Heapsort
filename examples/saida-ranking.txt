@@ -1,0 +1,5 @@
+SELECIONADOS
+1) 450 Fabio 95.00 3 anos
+2) 150 Carla 95.00 3 anos
+3) 205 Bruno 95.00 1 anos
+NOTA_DE_CORTE 95.00
