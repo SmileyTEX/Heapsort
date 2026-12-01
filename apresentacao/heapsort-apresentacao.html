@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Heapsort — Seminário EDL</title>
+<style>
+:root { --laranja:#F38B1C; --laranja2:#F35B1C; --suave:#FFE8CC; --fundo:#FFF9F2; --texto:#3A3F47; --suave2:#6B7280; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { height:100%; overflow:hidden; font-family:'Segoe UI',system-ui,sans-serif; background:var(--fundo); color:var(--texto); }
+.slide { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:60px 90px; opacity:0; transform:translateX(60px); transition:opacity .6s ease, transform .6s cubic-bezier(.22,.9,.3,1.2); pointer-events:none; }
+.slide.ativo { opacity:1; transform:none; pointer-events:auto; }
+h1 { font-size:4rem; color:var(--laranja); font-weight:800; }
+h2 { font-size:2.5rem; color:var(--laranja); margin-bottom:26px; }
+h3 { font-size:1.4rem; color:var(--laranja); margin-bottom:10px; }
+p,li { font-size:1.3rem; line-height:1.6; }
+ul { list-style:none; text-align:left; max-width:900px; }
+li { padding-left:32px; position:relative; margin-bottom:12px; }
+li::before { content:"→"; position:absolute; left:0; color:var(--laranja); font-weight:800; }
+.badge { background:var(--suave); color:var(--laranja); padding:6px 18px; border-radius:999px; font-size:.95rem; font-weight:700; margin-bottom:20px; text-transform:uppercase; }
+.card { background:#fff; border-radius:16px; padding:24px 30px; box-shadow:0 8px 24px rgba(243,139,28,.15); border-left:6px solid var(--laranja); margin-bottom:16px; transition:transform .3s; }
+.card:hover { transform:translateY(-4px); }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:34px; max-width:1150px; width:100%; align-items:start; }
+.grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; max-width:1150px; width:100%; }
+.codigo { background:#1E1E2E; color:#E8E8F0; border-radius:14px; padding:22px 26px; font-family:Consolas,monospace; font-size:1rem; line-height:1.55; text-align:left; white-space:pre; box-shadow:0 12px 32px rgba(0,0,0,.18); }
+.cm { color:#8B8B9E; font-style:italic; } .kw { color:#FF9E64; }
+.destaque { background:linear-gradient(135deg,var(--laranja),var(--laranja2)); color:#fff; padding:18px 30px; border-radius:14px; font-size:1.3rem; font-weight:700; margin-top:22px; box-shadow:0 10px 28px rgba(243,91,28,.35); animation:pulso 2.4s ease-in-out infinite; }
+@keyframes pulso { 50% { transform:scale(1.03); } }
+.no { position:absolute; width:62px; height:62px; background:var(--laranja); color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.2rem; box-shadow:0 6px 16px rgba(243,139,28,.4); animation:entra .7s cubic-bezier(.22,.9,.3,1.4) backwards; }
+.no.raiz { background:var(--laranja2); }
+.linha { position:absolute; background:#E5C9A8; height:3px; transform-origin:left center; }
+@keyframes entra { from { opacity:0; transform:scale(0); } }
+.tabela { border-collapse:collapse; width:100%; max-width:980px; background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 8px 24px rgba(243,139,28,.15); }
+th { background:var(--laranja); color:#fff; padding:14px 20px; font-size:1.1rem; text-align:left; }
+td { padding:12px 20px; border-bottom:1px solid #F5E6D3; }
+tr:hover td { background:var(--suave); }
+.nav { position:fixed; bottom:26px; right:34px; display:flex; gap:10px; }
+.nav button { background:#fff; border:2px solid var(--laranja); color:var(--laranja); width:50px; height:50px; border-radius:50%; font-size:1.4rem; cursor:pointer; transition:.25s; }
+.nav button:hover { background:var(--laranja); color:#fff; }
+.contador { position:fixed; bottom:34px; left:38px; color:var(--suave2); font-weight:600; background:#fff; padding:8px 18px; border-radius:999px; box-shadow:0 8px 24px rgba(243,139,28,.15); }
+.barra { position:fixed; top:0; left:0; height:5px; background:linear-gradient(90deg,#FFB25E,var(--laranja)); transition:width .5s; }
+.duo { display:grid; grid-template-columns:1fr 1fr; gap:40px; max-width:1150px; width:100%; align-items:center; }
+.passo { background:#fff; border-radius:16px; padding:22px 26px; box-shadow:0 8px 24px rgba(243,139,28,.15); border-top:5px solid var(--laranja); }
+.num { display:inline-flex; width:42px; height:42px; border-radius:50%; background:var(--laranja); color:#fff; align-items:center; justify-content:center; font-weight:800; margin-bottom:12px; }
+.capa { text-align:center; }
+.sub { font-size:1.4rem; color:var(--suave2); margin-top:16px; }
+.fade { animation:fadeUp .8s ease backwards; } .d1{animation-delay:.15s} .d2{animation-delay:.3s} .d3{animation-delay:.45s} .d4{animation-delay:.6s}
+@keyframes fadeUp { from { opacity:0; transform:translateY(30px); } }
+</style>
+</head>
+<body>
+<div class="barra" id="barra"></div>
+
+<section class="slide capa ativo">
+  <div class="badge">Seminário EDL · Estruturas de Dados</div>
+  <h1 class="fade">Heapsort</h1>
+  <p class="sub fade d1">O(n log n) garantido · O(1) de memória · in-place</p>
+  <div class="destaque fade d2" style="margin-top:34px;">Grupo: [nomes dos integrantes]</div>
+</section>
+
+<section class="slide">
+  <div class="badge">Conceito</div>
+  <h2>O que é o Heapsort?</h2>
+  <div class="duo">
+    <ul>
+      <li>Ordenação <b>por seleção</b> usando um <b>heap binário</b> (árvore completa em vetor).</li>
+      <li>Duas fases: <b>buildHeap</b> e <b>extração repetida</b>.</li>
+      <li><b>In-place:</b> ordena no próprio vetor.</li>
+      <li>Pior caso <b>O(n log n)</b> — sem surpresas.</li>
+    </ul>
+    <div style="position:relative;width:400px;height:320px;">
+      <div class="linha" style="left:206px;top:60px;width:78px;transform:rotate(55deg);"></div>
+      <div class="linha" style="left:148px;top:60px;width:78px;transform:rotate(-55deg);"></div>
+      <div class="linha" style="left:110px;top:170px;width:66px;transform:rotate(55deg);"></div>
+      <div class="linha" style="left:60px;top:170px;width:66px;transform:rotate(-55deg);"></div>
+      <div class="linha" style="left:308px;top:170px;width:66px;transform:rotate(55deg);"></div>
+      <div class="linha" style="left:258px;top:170px;width:66px;transform:rotate(-55deg);"></div>
+      <div class="no raiz" style="left:170px;top:6px;animation-delay:.1s;">50</div>
+      <div class="no" style="left:80px;top:112px;animation-delay:.3s;">30</div>
+      <div class="no" style="left:272px;top:112px;animation-delay:.5s;">40</div>
+      <div class="no" style="left:26px;top:224px;animation-delay:.7s;">10</div>
+      <div class="no" style="left:120px;top:224px;animation-delay:.9s;">20</div>
+      <div class="no" style="left:216px;top:224px;animation-delay:1.1s;">35</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="badge">Estrutura</div>
+  <h2>O heap mora dentro do vetor</h2>
+  <div style="display:flex;gap:10px;margin-bottom:26px;">
+    <div class="card" style="min-width:88px;text-align:center;"><div style="font-size:1.5rem;font-weight:800;color:var(--laranja);">50</div><div style="font-size:.9rem;color:var(--suave2);">i=0</div></div>
+    <div class="card" style="min-width:88px;text-align:center;"><div style="font-size:1.5rem;font-weight:800;">30</div><div style="font-size:.9rem;color:var(--suave2);">i=1</div></div>
+    <div class="card" style="min-width:88px;text-align:center;"><div style="font-size:1.5rem;font-weight:800;">40</div><div style="font-size:.9rem;color:var(--suave2);">i=2</div></div>
+    <div class="card" style="min-width:88px;text-align:center;"><div style="font-size:1.5rem;font-weight:800;">10</div><div style="font-size:.9rem;color:var(--suave2);">i=3</div></div>
+    <div class="card" style="min-width:88px;text-align:center;"><div style="font-size:1.5rem;font-weight:800;">20</div><div style="font-size:.9rem;color:var(--suave2);">i=4</div></div>
+    <div class="card" style="min-width:88px;text-align:center;"><div style="font-size:1.5rem;font-weight:800;">35</div><div style="font-size:.9rem;color:var(--suave2);">i=5</div></div>
+  </div>
+  <ul>
+    <li>Pai de i = ⌊(i−1)/2⌋</li>
+    <li>Filhos: <b>2i+1</b> e <b>2i+2</b></li>
+    <li>Max-heap: <b>a[pai] ≥ a[filho]</b> → o maior está sempre na raiz.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="badge">Algoritmo</div>
+  <h2>Heapsort em 3 passos</h2>
+  <div class="grid3">
+    <div class="passo fade d1"><div class="num">1</div><h3>buildHeap</h3><p>siftDown do último pai até a raiz. Custo: <b>O(n)</b>.</p></div>
+    <div class="passo fade d2"><div class="num">2</div><h3>Troca raiz ↔ fim</h3><p>Maior vai para o fim (já ordenado). Heap encolhe.</p></div>
+    <div class="passo fade d3"><div class="num">3</div><h3>siftDown</h3><p>Restaura heap. Repete até sobrar 1. <b>Total: O(n log n).</b></p></div>
+  </div>
+  <div class="destaque fade d4">Maior sai primeiro → vetor ordena da direita para a esquerda</div>
+</section>
+
+<section class="slide">
+  <div class="badge">Implementação</div>
+  <h2>Heapsort em Java</h2>
+  <div class="codigo">public static &lt;T&gt; void sort(List&lt;T&gt; list, Comparator&lt;T&gt; cmp) {
+    int n = list.size();
+    buildHeap(list, n, cmp);              <span class="cm">// O(n)</span>
+    for (int end = n-1; end &gt; 0; end--) {
+        swap(list, 0, end);               <span class="cm">// raiz (maior) → fim</span>
+        siftDown(list, 0, end, cmp);      <span class="cm">// restaura: O(log n)</span>
+    }
+}
+private static &lt;T&gt; void siftDown(List&lt;T&gt; a, int i, int n, Comparator&lt;T&gt; cmp) {
+    while (true) {
+        int l = 2*i+1, r = 2*i+2, m = i;
+        if (l &lt; n &amp;&amp; cmp.compare(a.get(l),a.get(m))&gt;0) m = l;
+        if (r &lt; n &amp;&amp; cmp.compare(a.get(r),a.get(m))&gt;0) m = r;
+        if (m == i) return;
+        swap(a, i, m);  i = m;
+    }
+}</div>
+</section>
+
+<section class="slide">
+  <div class="badge">Análise</div>
+  <h2>Complexidade</h2>
+  <table class="tabela">
+    <tr><th>Algoritmo</th><th>Pior caso</th><th>Memória extra</th><th>Estável?</th></tr>
+    <tr><td><b>Heapsort</b></td><td><b>O(n log n)</b></td><td><b>O(1)</b></td><td>Não</td></tr>
+    <tr><td>Quicksort</td><td>O(n²)</td><td>O(log n)</td><td>Não</td></tr>
+    <tr><td>Mergesort</td><td>O(n log n)</td><td>O(n)</td><td>Sim</td></tr>
+    <tr><td>Insertion</td><td>O(n²)</td><td>O(1)</td><td>Sim</td></tr>
+  </table>
+  <ul style="margin-top:26px;">
+    <li>buildHeap é <b>O(n)</b> — a maioria dos nós está perto das folhas.</li>
+    <li>n extrações × O(log n) = <b>O(n log n)</b>.</li>
+    <li>Não é estável: iguais podem trocar de ordem.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="badge">Situação-problema</div>
+  <h2>Premiar os K melhores alunos</h2>
+  <div class="duo">
+    <div>
+      <div class="card"><h3>Entrada</h3><p>N alunos (até 10⁵), K vagas. Matrícula, nome, média e tempo de casa.</p></div>
+      <div class="card"><h3>Critério</h3><p>Maior média primeiro. Empate → aluno <b>mais antigo</b> vence.</p></div>
+      <div class="card"><h3>Saída</h3><p>Ranking dos K primeiros + <b>NOTA_DE_CORTE</b>.</p></div>
+    </div>
+    <div>
+      <h3>Por que Heapsort?</h3>
+      <ul>
+        <li>max-heap por mérito = <b>fila de prioridade natural</b>.</li>
+        <li>buildHeap O(N) + K extrações = <b>O(N + K log N)</b>.</li>
+        <li>Variante heap de tamanho K: <b>O(N log K)</b>, memória <b>O(K)</b>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="badge">Exemplo</div>
+  <h2>Da entrada à saída</h2>
+  <div class="duo">
+    <div>
+      <h3>Entrada (N=8, K=3)</h3>
+      <div class="codigo" style="font-size:.9rem;">8 3
+101 Ana   92.5 2
+205 Bruno 95.0 1
+150 Carla 95.0 3
+310 Diego 87.0 5
+120 Elisa 92.5 4
+450 Fabio 95.0 3
+333 Gabi  87.0 1
+99 Hugo   70.0 8</div>
+    </div>
+    <div>
+      <h3>Saída</h3>
+      <div class="codigo" style="font-size:.9rem;">SELECIONADOS
+1) 450 Fabio 95.00 3 anos
+2) 150 Carla 95.00 3 anos
+3) 205 Bruno 95.00 1 anos
+NOTA_DE_CORTE 95.00</div>
+      <div class="card" style="margin-top:18px;"><p><b>Repare:</b> Bruno empatou em 95, mas tem só 1 ano de casa. Carla e Fabio (3 anos, mais antigos) vêm primeiro.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="badge">Demonstração</div>
+  <h2>Compilar e executar</h2>
+  <div class="codigo">$ javac -d out src/main/java/br/edu/heapsort/*.java
+$ java -cp out br.edu.heapsort.Main examples/entrada-ranking.txt
+
+<span class="kw">SELECIONADOS
+1) 450 Fabio 95.00 3 anos
+2) 150 Carla 95.00 3 anos
+3) 205 Bruno 95.00 1 anos</span>
+<span class="cm">NOTA_DE_CORTE 95.00</span></div>
+  <ul style="margin-top:24px;">
+    <li>Três classes: <b>HeapSort</b>, <b>Aluno</b>, <b>Main</b>.</li>
+    <li>Testes JUnit: aleatórios, vazio, desempate, pior caso.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="badge">Conclusão</div>
+  <h2>O que levar deste seminário</h2>
+  <ul>
+    <li>O heap é uma <b>árvore completa no próprio vetor</b>.</li>
+    <li>No max-heap, o <b>maior está sempre na raiz</b>.</li>
+    <li>buildHeap <b>O(n)</b> + extrações <b>O(log n)</b> = <b>O(n log n) garantido</b>.</li>
+    <li><b>O(1) de memória</b>, in-place.</li>
+    <li>Fila de prioridade resolve top-K em <b>O(N log K)</b>.</li>
+  </ul>
+  <div class="destaque fade d2">Heapsort: previsível, econômico e poderoso.</div>
+</section>
+
+<section class="slide">
+  <div class="badge">Referências</div>
+  <h2>Para estudar mais</h2>
+  <ul>
+    <li>CORMEN, T. H. et al. <b>Introduction to Algorithms</b>. 3. ed. MIT Press, 2009. Cap. 6.</li>
+    <li>SEDGEWICK, R.; WAYNE, K. <b>Algorithms</b>. 4. ed. Addison-Wesley, 2011. Seção 2.4.</li>
+    <li>WEISS, M. A. <b>Data Structures and Algorithm Analysis in Java</b>. 3. ed. Pearson, 2012.</li>
+    <li>Repositório: <b>github.com/[usuario]/seminario-heapsort</b></li>
+  </ul>
+</section>
+
+<section class="slide capa">
+  <h1 class="fade">Obrigado!</h1>
+  <p class="sub fade d1">Perguntas?</p>
+  <div class="destaque fade d2" style="margin-top:34px;">Heapsort · O(n log n) · O(1) memória · in-place</div>
+</section>
+
+<div class="contador" id="contador">1 / 12</div>
+<div class="nav">
+  <button onclick="navegar(-1)">‹</button>
+  <button onclick="navegar(1)">›</button>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+let atual = 0;
+function mostrar(n) {
+  slides[atual].classList.remove('ativo');
+  atual = Math.max(0, Math.min(slides.length-1, n));
+  slides[atual].classList.add('ativo');
+  document.getElementById('contador').textContent = (atual+1)+' / '+slides.length;
+  document.getElementById('barra').style.width = ((atual+1)/slides.length*100)+'%';
+  const anims = slides[atual].querySelectorAll('.fade, .no');
+  anims.forEach(el => { el.style.animation='none'; void el.offsetHeight; el.style.animation=''; });
+}
+function navegar(d) { mostrar(atual+d); }
+document.addEventListener('keydown', e => {
+  if (e.key==='ArrowRight'||e.key===' '||e.key==='PageDown') navegar(1);
+  if (e.key==='ArrowLeft'||e.key==='PageUp') navegar(-1);
+  if (e.key==='Home') mostrar(0);
+  if (e.key==='End') mostrar(slides.length-1);
+});
+let tx=null;
+document.addEventListener('touchstart', e=>tx=e.touches[0].clientX);
+document.addEventListener('touchend', e=>{
+  if(tx===null)return;
+  const dx=e.changedTouches[0].clientX-tx;
+  if(Math.abs(dx)>60) navegar(dx<0?1:-1);
+  tx=null;
+});
+mostrar(0);
+</script>
+</body>
+</html>
